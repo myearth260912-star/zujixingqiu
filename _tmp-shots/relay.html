@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>relay</title>
+<script>
+// 临时：把同目录的截图交给打开它的 App Store Connect 页面（传完整个目录删除）
+const TARGET = 'https://appstoreconnect.apple.com';
+parent.postMessage({ hello: true }, TARGET);
+addEventListener('message', async (e) => {
+  if (e.origin !== TARGET || !e.data || !e.data.want) return;
+  const m = await (await fetch('manifest.json', { cache: 'no-store' })).json();
+  parent.postMessage({ manifest: m }, TARGET);
+  for (const name of e.data.want) {
+    const buf = await (await fetch(name, { cache: 'no-store' })).arrayBuffer();
+    parent.postMessage({ name, buf }, TARGET, [buf]);
+  }
+  parent.postMessage({ done: true }, TARGET);
+});
+</script>
